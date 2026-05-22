@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>WorkForce IQ — ML-Powered Career Intelligence</title>
+  <meta name="description" content="AI/ML-powered resume analysis, skill gap detection, salary prediction, and job market forecasting for Indian freshers."/>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+<div class="app">
+
+<!-- ══════ SIDEBAR ══════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="icon">🧠</div>
+    <div class="name">WorkForce IQ</div>
+    <div class="sub">ML Career Intelligence v3.0</div>
+  </div>
+  <nav class="nav-links">
+    <button class="nav-link active" data-page="home">    <span class="icon">🏠</span> Home</button>
+    <button class="nav-link"        data-page="resume">  <span class="icon">📄</span> Resume Analysis</button>
+    <button class="nav-link"        data-page="skillgap"><span class="icon">🎯</span> Skill Gap</button>
+    <button class="nav-link"        data-page="forecast"><span class="icon">📈</span> Forecasting</button>
+    <button class="nav-link"        data-page="predict"> <span class="icon">🤖</span> ML Predictions</button>
+  </nav>
+  <div class="sidebar-status">
+    <div class="status-pill" id="status-pill">⏳ Connecting…</div>
+    <div style="font-size:.68rem;color:#475569;margin-top:8px;line-height:1.5">
+      Powered by GBR · RFC<br>Ridge · TF-IDF · JSearch API
+    </div>
+  </div>
+</aside>
+
+<!-- ══════ MAIN ══════ -->
+<main class="main-content">
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-title">Workforce Intelligence<br>System</div>
+    <div class="hero-sub">
+      Upload your resume · Analyse skill gaps · Get <b>ML-predicted salary</b> ·
+      See 12-month demand forecasts · Check your offer probability —
+      all powered by <strong>Indian Fresher Salary &amp; Skills 2025</strong>
+      + <strong style="color:#6366f1">live JSearch API</strong>.
+    </div>
+    <div style="margin-top:1.8rem;display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn btn-primary" data-goto="resume">📄 Analyse My Resume</button>
+      <button class="btn btn-outline"  data-goto="predict">🤖 ML Predictions</button>
+      <button class="btn btn-outline"  data-goto="forecast">📈 View Forecasts</button>
+    </div>
+  </div>
+  <div class="feature-grid">
+    <div class="feature-card" data-goto="resume">
+      <div class="f-icon">📄</div><h3>Resume Analysis</h3>
+      <p>Upload PDF. Extract skills via NLP. Get live job matches scored by TF-IDF cosine similarity.</p>
+    </div>
+    <div class="feature-card" data-goto="skillgap">
+      <div class="f-icon">🎯</div><h3>Skill Gap (ML)</h3>
+      <p>TF-IDF relevance scoring vs real market demand. Radar chart, readiness score, learning roadmap.</p>
+    </div>
+    <div class="feature-card" data-goto="forecast">
+      <div class="f-icon">📈</div><h3>Demand Forecast</h3>
+      <p>Ridge regression per-skill forecasting with 90% confidence bands + live JSearch market pulse.</p>
+    </div>
+    <div class="feature-card" data-goto="predict">
+      <div class="f-icon">💰</div><h3>Salary Prediction</h3>
+      <p>Gradient Boosting Regressor trained on 500 records. Enter your profile → predicted LPA range.</p>
+    </div>
+    <div class="feature-card" data-goto="predict">
+      <div class="f-icon">🎲</div><h3>Offer Probability</h3>
+      <p>Random Forest Classifier predicts your chance of getting an offer + personalised tips.</p>
+    </div>
+    <div class="feature-card" data-goto="forecast">
+      <div class="f-icon">🌐</div><h3>Live Market Pulse</h3>
+      <p>Real-time job counts and trending postings from JSearch API. Updated every 30 minutes.</p>
+    </div>
+  </div>
+</div>
+
+<!-- RESUME ANALYSIS -->
+<div id="page-resume" class="page">
+  <div class="section-header"><span style="font-size:1.8rem">📄</span><h2>Resume Analysis</h2></div>
+  <div id="upload-section">
+    <div class="upload-zone" id="upload-zone">
+      <input type="file" id="resume-input" accept=".pdf"/>
+      <div class="upload-icon">📤</div>
+      <div class="upload-text">Drop your PDF resume here</div>
+      <div class="upload-sub">or click to browse · PDF only</div>
+    </div>
+  </div>
+  <div id="results-section" style="display:none">
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Skills Found</div><div class="metric-value" id="r-skill-count">0</div></div>
+      <div class="metric"><div class="metric-label">Word Count</div><div class="metric-value" id="r-word-count">0</div></div>
+      <div class="metric" style="cursor:pointer" id="reupload-btn">
+        <div class="metric-label">Action</div><div class="metric-value" style="font-size:1rem;color:#06b6d4">🔄 Re-upload</div>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:1.5rem">
+      <div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;color:#94a3b8">Skills by Category</h3>
+        <div id="skill-categories"></div>
+      </div>
+      <div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;color:#94a3b8">Search Live Jobs</h3>
+        <div class="form-group">
+          <label class="form-label">Skill</label>
+          <select class="form-select" id="skill-select"></select>
+        </div>
+        <button class="btn btn-primary" id="job-search-btn" style="width:100%">🔍 Search &amp; ML-Rank Jobs</button>
+        <div style="font-size:.75rem;color:#475569;margin-top:8px">Jobs ranked by TF-IDF cosine similarity with your resume</div>
+      </div>
+    </div>
+    <div id="job-results"></div>
+    <div style="margin-top:1.2rem;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-outline" data-goto="skillgap">🎯 Analyse Skill Gap →</button>
+      <button class="btn btn-outline" data-goto="predict">🤖 Predict My Salary →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SKILL GAP -->
+<div id="page-skillgap" class="page">
+  <div class="section-header"><span style="font-size:1.8rem">🎯</span><h2>Skill Gap Analysis</h2></div>
+  <p style="color:#94a3b8;margin-bottom:1.5rem;font-size:.875rem">Powered by <b>TF-IDF Cosine Similarity</b> — compares your skills against real market demand from the dataset.</p>
+  <div id="skillgap-content">
+    <div class="card" style="margin-bottom:1.5rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem">
+        <span style="font-weight:700;color:#94a3b8">Market Readiness Score</span>
+        <span id="readiness-score" style="font-size:1.8rem;font-weight:800;color:#6366f1">—</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="readiness-bar" style="width:0%"></div></div>
+    </div>
+    <div class="gap-boxes">
+      <div class="gap-box card" style="border-color:rgba(16,185,129,.3)">
+        <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:#10b981;font-weight:700;margin-bottom:10px">✅ Strong Skills</div>
+        <div id="sg-strong" class="badges"></div>
+      </div>
+      <div class="gap-box card" style="border-color:rgba(245,158,11,.3)">
+        <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:#f59e0b;font-weight:700;margin-bottom:10px">⚡ Developing</div>
+        <div id="sg-weak" class="badges"></div>
+      </div>
+      <div class="gap-box card" style="border-color:rgba(239,68,68,.3)">
+        <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:#ef4444;font-weight:700;margin-bottom:10px">🚀 Missing</div>
+        <div id="sg-missing" class="badges"></div>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:1.5rem">
+      <div class="chart-wrap"><h3>You vs Market (Radar)</h3><div id="radar-chart" style="min-height:380px"></div></div>
+      <div class="chart-wrap"><h3>Market Demand</h3><div id="market-bar-chart" style="min-height:380px"></div></div>
+    </div>
+    <div class="card" style="margin-top:1.2rem">
+      <h3 style="font-size:.95rem;font-weight:700;margin-bottom:1rem;color:#94a3b8">🔢 ML Relevance Scores (TF-IDF Cosine)</h3>
+      <div id="relevance-scores"></div>
+    </div>
+    <div style="margin-top:1.5rem">
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;color:#e2e8f0">📚 Learning Roadmap</h3>
+      <div id="recommendations"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FORECASTING -->
+<div id="page-forecast" class="page">
+  <div class="section-header"><span style="font-size:1.8rem">📈</span><h2>Demand Forecasting</h2></div>
+  <p style="color:#94a3b8;margin-bottom:1.5rem;font-size:.875rem">
+    <b>Ridge Regression</b> with sin/cos seasonal features per skill · 90% confidence intervals · Live JSearch pulse
+  </p>
+  <div class="metrics">
+    <div class="metric"><div class="metric-label">Total Records</div><div class="metric-value" id="f-total">—</div></div>
+    <div class="metric"><div class="metric-label">Avg Salary</div><div class="metric-value" id="f-salary">—</div></div>
+    <div class="metric"><div class="metric-label">Top City</div><div class="metric-value" id="f-city" style="font-size:1.3rem">—</div></div>
+    <div class="metric"><div class="metric-label">Top Role</div><div class="metric-value" id="f-role" style="font-size:1.3rem">—</div></div>
+  </div>
+
+  <div class="tabs" id="forecast-tabs">
+    <button class="tab-btn active" data-tab="tab-forecast">🔮 Forecast</button>
+    <button class="tab-btn" data-tab="tab-salary">💰 Salary</button>
+    <button class="tab-btn" data-tab="tab-roles">🎯 Roles &amp; Cities</button>
+    <button class="tab-btn" data-tab="tab-growth">📊 Growth</button>
+    <button class="tab-btn" data-tab="tab-pulse">🌐 Live Pulse</button>
+  </div>
+
+  <div class="tab-panel active" id="tab-forecast">
+    <div class="card" style="margin-bottom:1.2rem">
+      <div class="grid-2" style="align-items:end;gap:1.2rem">
+        <div>
+          <label class="form-label">Select Skills</label>
+          <div id="skill-checkboxes" style="display:flex;flex-wrap:wrap;gap:6px;max-height:110px;overflow-y:auto;padding:4px 0"></div>
+        </div>
+        <div>
+          <div class="form-group">
+            <label class="form-label">Months Ahead: <span id="months-label">12</span></label>
+            <input type="range" id="forecast-months" min="3" max="24" value="12" style="width:100%;accent-color:#6366f1"
+                   oninput="document.getElementById('months-label').textContent=this.value"/>
+          </div>
+          <button class="btn btn-primary" id="run-forecast-btn" style="width:100%">▶ Run ML Forecast</button>
+        </div>
+      </div>
+    </div>
+    <div class="chart-wrap"><h3>Ridge Regression Forecast + 90% CI</h3><div id="forecast-chart" style="min-height:420px"></div></div>
+    <div id="forecast-cards" class="grid-3" style="margin:1rem 0"></div>
+    <div class="chart-wrap"><h3>🌡️ Heatmap</h3><div id="heatmap-chart"></div></div>
+  </div>
+
+  <div class="tab-panel" id="tab-salary">
+    <div class="chart-wrap"><h3>Avg Salary by Skill (LPA)</h3><div id="salary-chart" style="min-height:380px"></div></div>
+  </div>
+
+  <div class="tab-panel" id="tab-roles">
+    <div class="grid-2">
+      <div class="chart-wrap"><h3>Top Roles</h3><div id="role-chart" style="min-height:380px"></div></div>
+      <div class="chart-wrap"><h3>Hiring by City</h3><div id="city-chart" style="min-height:380px"></div></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-growth">
+    <div class="chart-wrap" style="margin-bottom:1.2rem"><h3>Growth % by Skill</h3><div id="growth-chart" style="min-height:380px"></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Skill</th><th>Trend</th><th>Growth %</th><th>CAGR %</th><th>Latest Demand</th></tr></thead>
+        <tbody id="growth-tbody"><tr><td colspan="6" style="text-align:center;color:#64748b">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-pulse">
+    <div class="alert alert-info" style="margin-bottom:1.2rem">🌐 Live data from <b>JSearch API</b> — cached 30 min</div>
+    <div class="chart-wrap" style="margin-bottom:1.2rem">
+      <h3>Live Job Counts per Skill</h3>
+      <div id="pulse-counts-chart" style="min-height:300px"></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:1rem">
+      <input type="text" class="form-input" id="pulse-query" placeholder="e.g. python developer India" value="software engineer jobs India" style="flex:1"/>
+      <button class="btn btn-primary" id="pulse-search-btn">🔍 Fetch Live Jobs</button>
+    </div>
+    <div id="pulse-jobs"></div>
+  </div>
+</div>
+
+<!-- ML PREDICTIONS -->
+<div id="page-predict" class="page">
+  <div class="section-header"><span style="font-size:1.8rem">🤖</span><h2>ML Predictions</h2></div>
+  <p style="color:#94a3b8;margin-bottom:1.5rem;font-size:.875rem">
+    <b>Gradient Boosting</b> salary predictor · <b>Random Forest</b> offer classifier · trained on Indian Fresher 2025 dataset
+  </p>
+
+  <!-- Model info -->
+  <div id="model-info-box" style="margin-bottom:1.8rem"></div>
+
+  <div class="grid-2" style="align-items:start;gap:1.5rem">
+
+    <!-- Input form (shared) -->
+    <div class="card">
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:1.2rem;color:#e2e8f0">📋 Your Profile</h3>
+      <div class="form-group">
+        <label class="form-label">Skills (comma-separated)</label>
+        <input type="text" class="form-input" id="pred-skills" placeholder="python, sql, machine learning"/>
+      </div>
+      <div class="grid-2" style="gap:.8rem">
+        <div class="form-group">
+          <label class="form-label">Degree</label>
+          <select class="form-select" id="pred-degree">
+            <option>B.Tech</option><option>MBA</option><option>BCA</option>
+            <option>M.Tech</option><option>B.Sc</option><option>MCA</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Work Type</label>
+          <select class="form-select" id="pred-worktype">
+            <option>Full-Time</option><option>Internship</option><option>Part-Time</option><option>Contract</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2" style="gap:.8rem">
+        <div class="form-group">
+          <label class="form-label">Company Type</label>
+          <select class="form-select" id="pred-company">
+            <option>Product-Based</option><option>Service-Based</option><option>Startup</option><option>MNC</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Interview Rounds</label>
+          <input type="number" class="form-input" id="pred-interviews" value="2" min="1" max="8"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Selection Rounds</label>
+        <input type="number" class="form-input" id="pred-rounds" value="3" min="1" max="10"/>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:.5rem">
+        <label style="display:flex;align-items:center;gap:6px;font-size:.85rem;cursor:pointer">
+          <input type="checkbox" id="pred-aptitude" checked style="accent-color:#6366f1"> Aptitude Test
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:.85rem;cursor:pointer">
+          <input type="checkbox" id="pred-coding" checked style="accent-color:#6366f1"> Coding Test
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:.85rem;cursor:pointer">
+          <input type="checkbox" id="pred-internship" checked style="accent-color:#6366f1"> Internship Exp
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:.85rem;cursor:pointer">
+          <input type="checkbox" id="pred-remote" style="accent-color:#6366f1"> Remote
+        </label>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div>
+      <div class="card" style="margin-bottom:1.2rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem">
+          <h3 style="font-size:1rem;font-weight:700;color:#e2e8f0">💰 Salary Prediction</h3>
+          <button class="btn btn-primary" id="salary-predict-btn" style="padding:.5rem 1.2rem;font-size:.82rem">Predict →</button>
+        </div>
+        <p style="font-size:.8rem;color:#64748b">GradientBoostingRegressor — feature importances shown</p>
+        <div id="salary-result"></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem">
+          <h3 style="font-size:1rem;font-weight:700;color:#e2e8f0">🎲 Offer Probability</h3>
+          <button class="btn btn-primary" id="offer-predict-btn" style="padding:.5rem 1.2rem;font-size:.82rem">Predict →</button>
+        </div>
+        <p style="font-size:.8rem;color:#64748b">RandomForestClassifier — chance of receiving a job offer</p>
+        <div id="offer-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main><!-- /main-content -->
+</div><!-- /app -->
+
+<!-- Toast & Loading -->
+<div id="toast"></div>
+<div id="loading">
+  <div class="loading-box">
+    <div class="spinner big-spin"></div>
+    <p id="loading-msg">Loading…</p>
+  </div>
+</div>
+
+<style>
+  .page{display:none;animation:fadeIn .3s ease}
+  .page.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .skill-checkbox-label{cursor:pointer;user-select:none}
+  .skill-checkbox-label input{display:none}
+  .skill-checkbox-label input:checked+.badge{background:rgba(99,102,241,.3);border-color:rgba(99,102,241,.6)}
+  #toast.success{border-color:rgba(16,185,129,.5);color:#6ee7b7}
+  #toast.warn{border-color:rgba(245,158,11,.5);color:#fcd34d}
+  #toast.error{border-color:rgba(239,68,68,.5);color:#fca5a5}
+</style>
+
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
